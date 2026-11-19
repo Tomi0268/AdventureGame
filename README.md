@@ -25,10 +25,11 @@ dotnet test
 dotnet run --project src/AdventureGame
 ```
 
-## Features (Lesson 02)
+## Features (Lesson 03)
 
 - Three connected rooms: Entrance, Gallery, Archive
 - `GO <direction>` (NORTH, SOUTH, EAST, WEST), `LOOK`, `TAKE <item>`, `DROP <item>`, `INVENTORY`, `QUIT`
 - Collectible items in rooms (Old Coin, Copper Ring, Brass Token) that move between rooms and inventory
+- Archive is dark: its description and items are hidden, and any well-formed action there (except `QUIT` or going back the way you came) summons a Grue and ends the game
 - Case-insensitive input with whitespace handling and feedback for invalid commands
-- xUnit tests for rooms, items, take/drop, player movement and input
+- xUnit tests for rooms, items, take/drop, player movement, darkness and input
