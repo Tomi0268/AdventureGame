@@ -17,6 +17,14 @@ public class Program
         entrance.Connect(EAST, gallery);
         gallery.Connect(NORTH, archive);
 
+        Item oldCoin = new Item("Old Coin", "A tarnished coin stamped with a forgotten crest.");
+        Item copperRing = new Item("Copper Ring", "A small ring with a dull copper finish.");
+        Item brassToken = new Item("Brass Token", "A square brass token etched with a small tower.");
+
+        gallery.PlaceItem(oldCoin);
+        gallery.PlaceItem(copperRing);
+        archive.PlaceItem(brassToken);
+
         Player player = new Player(entrance);
 
         Console.WriteLine("Adventure Game — Movement Lab");
@@ -103,5 +111,14 @@ public class Program
         Console.WriteLine($"  {SOUTH}: {room.South?.Name ?? "(none)"}");
         Console.WriteLine($"   {EAST}: {room.East?.Name ?? "(none)"}");
         Console.WriteLine($"   {WEST}: {room.West?.Name ?? "(none)"}");
+
+        if (room.Items.Count == 0)
+        {
+            Console.WriteLine("  Items: (none)");
+            return;
+        }
+
+        string itemList = string.Join(", ", room.Items.Select(item => item.Name));
+        Console.WriteLine($"  Items: {itemList}");
     }
 }
