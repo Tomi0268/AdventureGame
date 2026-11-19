@@ -1,4 +1,5 @@
 using AdventureGame;
+using static AdventureGame.Room;
 
 public class Program
 {
@@ -8,11 +9,8 @@ public class Program
         Room gallery = new Room("Gallery", "A long gallery lined with faded banners.");
         Room archive = new Room("Archive", "An archive whose shelves hold dust-covered chronicles.");
 
-        entrance.East = gallery;
-        gallery.West = entrance;
-
-        gallery.North = archive;
-        archive.South = gallery;
+        entrance.Connect(EAST, gallery);
+        gallery.Connect(NORTH, archive);
 
         Console.WriteLine($"{entrance.Name}: {entrance.Description}");
         Console.WriteLine($"{gallery.Name}: {gallery.Description}");
