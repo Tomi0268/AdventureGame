@@ -25,6 +25,9 @@ dotnet test
 dotnet run --project src/AdventureGame
 ```
 
-## Features
+## Features (Lesson 01)
 
-Project setup only. No gameplay implemented yet.
+- Three connected rooms: Entrance, Gallery, Archive
+- `GO <direction>` (NORTH, SOUTH, EAST, WEST), `LOOK`, `QUIT`
+- Case-insensitive input with whitespace handling and feedback for invalid commands
+- xUnit tests for rooms, connections, player movement and input
