@@ -12,6 +12,8 @@ public class Room
 
     private readonly List<Item> _items = new List<Item>();
 
+    private readonly Dictionary<string, Door> _doors = new Dictionary<string, Door>();
+
     public IReadOnlyList<Item> Items => _items.AsReadOnly();
 
     public Room? North { get; private set; }
@@ -108,6 +110,45 @@ public class Room
 
         this.SetNeighbor(direction, room);
         room.SetNeighbor(reciprocalDirection, this);
+    }
+
+    public Door? GetDoor(string direction)
+    {
+        return _doors.TryGetValue(direction, out Door? door) ? door : null;
+    }
+
+    public Door? FindDoor(string doorName)
+    {
+        foreach (Door door in _doors.Values)
+        {
+            if (string.Equals(door.Name, doorName, StringComparison.OrdinalIgnoreCase))
+            {
+                return door;
+            }
+        }
+
+        return null;
+    }
+
+    public void AttachDoor(string direction, Door door)
+    {
+        ArgumentNullException.ThrowIfNull(door);
+
+        string opposite = GetReciprocalDirection(direction);
+        Room? neighbor = GetNeighbor(direction);
+
+        if (neighbor is null || !ReferenceEquals(neighbor.GetNeighbor(opposite), this))
+        {
+            throw new InvalidOperationException("Attach a door to an existing reciprocal passage.");
+        }
+
+        if (GetDoor(direction) is not null || neighbor.GetDoor(opposite) is not null)
+        {
+            throw new InvalidOperationException("This passage already has a door.");
+        }
+
+        _doors.Add(direction, door);
+        neighbor._doors.Add(opposite, door);
     }
 
     private void SetNeighbor(string direction, Room neighbor)
