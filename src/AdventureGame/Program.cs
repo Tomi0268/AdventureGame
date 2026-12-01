@@ -51,7 +51,8 @@ public class Program
             new DropCommand(),
             new InventoryCommand(),
             new UseCommand(),
-            new OpenCommand()
+            new OpenCommand(),
+            new InteractCommand()
         };
 
         while (true)
