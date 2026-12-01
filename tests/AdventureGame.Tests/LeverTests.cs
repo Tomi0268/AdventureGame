@@ -53,6 +53,82 @@ public class LeverTests
         Assert.Same(storage, workshop.GetNeighbor(Room.SOUTH));
     }
 
+    [Fact]
+    public void Lever_CanControlPassageOutsideItsPlacementRoom()
+    {
+        Room storage = new Room("Storage", "A lit storeroom.");
+        Room workshop = new Room("Workshop", "A lit workshop.");
+        Room gallery = new Room("Gallery", "A lit gallery.");
+        Lever lever = new Lever("Brass Lever", storage, workshop, Room.NORTH);
+        gallery.PlaceLever(lever);
+        ICommand command = new InteractCommand();
+
+        Assert.Same(lever, gallery.FindLever("brass lever"));
+        Assert.Null(storage.FindLever("Brass Lever"));
+        Assert.Contains("You cannot interact", Capture(() =>
+            command.Execute(new Player(storage), "BRASS LEVER")));
+        Assert.False(lever.IsActivated);
+        Assert.Null(storage.GetNeighbor(Room.NORTH));
+        Assert.Null(workshop.GetNeighbor(Room.SOUTH));
+
+        Assert.Contains("You pull the Brass Lever", Capture(() =>
+            command.Execute(new Player(gallery), "BRASS LEVER")));
+        Assert.True(lever.IsActivated);
+        Assert.Same(workshop, storage.GetNeighbor(Room.NORTH));
+        Assert.Same(storage, workshop.GetNeighbor(Room.SOUTH));
+        Assert.Null(gallery.GetNeighbor(Room.NORTH));
+        Assert.Same(lever, Assert.Single(gallery.Levers));
+    }
+
+    [Fact]
+    public void Room_SupportsMultipleNamedLeversWithIndependentEffects()
+    {
+        Room gallery = new Room("Gallery", "A lit gallery.");
+        Room storage = new Room("Storage", "A lit storeroom.");
+        Room workshop = new Room("Workshop", "A lit workshop.");
+        Room vault = new Room("Vault", "A lit vault.");
+        Lever brass = new Lever("Brass Lever", storage, workshop, Room.NORTH);
+        Lever iron = new Lever("Iron Lever", storage, vault, Room.EAST);
+        Assert.Empty(gallery.Levers);
+        gallery.PlaceLever(brass);
+        gallery.PlaceLever(iron);
+
+        Assert.Equal(2, gallery.Levers.Count);
+        Assert.Same(brass, gallery.FindLever("BRASS LEVER"));
+        Assert.Same(iron, gallery.FindLever("iron lever"));
+        Assert.Null(gallery.FindLever("missing"));
+        Assert.Throws<ArgumentNullException>(() => gallery.PlaceLever(null!));
+        Assert.Throws<ArgumentException>(() => gallery.PlaceLever(
+            new Lever(" ", storage, vault, Room.EAST)));
+        Assert.Throws<InvalidOperationException>(() => gallery.PlaceLever(brass));
+        Assert.Throws<InvalidOperationException>(() => gallery.PlaceLever(
+            new Lever("brass lever", storage, vault, Room.EAST)));
+        Assert.Throws<NotSupportedException>(() =>
+            ((System.Collections.Generic.IList<Lever>)gallery.Levers).Clear());
+        Assert.Equal(2, gallery.Levers.Count);
+
+        Player player = new Player(gallery);
+        ICommand command = new InteractCommand();
+        string before = Capture(() => Program.ShowRoom(player));
+        Assert.Contains("Mechanism: Brass Lever (inactive)", before);
+        Assert.Contains("Mechanism: Iron Lever (inactive)", before);
+        Assert.Contains("You pull the Iron Lever", Capture(() =>
+            command.Execute(player, "IRON LEVER")));
+        Assert.False(brass.IsActivated);
+        Assert.True(iron.IsActivated);
+        Assert.Null(storage.GetNeighbor(Room.NORTH));
+        Assert.Same(vault, storage.GetNeighbor(Room.EAST));
+        Assert.Same(storage, vault.GetNeighbor(Room.WEST));
+        string after = Capture(() => Program.ShowRoom(player));
+        Assert.Contains("Mechanism: Brass Lever (inactive)", after);
+        Assert.Contains("Mechanism: Iron Lever (activated)", after);
+        Assert.Contains("You pull the Brass Lever", Capture(() =>
+            command.Execute(player, "BRASS LEVER")));
+        Assert.Same(workshop, storage.GetNeighbor(Room.NORTH));
+        Assert.Same(storage, workshop.GetNeighbor(Room.SOUTH));
+        Assert.Empty(gallery.Items);
+    }
+
     private static string Capture(Action action)
     {
         TextWriter original = Console.Out;
