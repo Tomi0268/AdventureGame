@@ -110,6 +110,8 @@ public class Program
                 continue;
             }
 
+            bool interrupted = false;
+
             if (!HasLight(player))
             {
                 bool safeRetreat = verb == GO && target == player.ReturnDirection;
@@ -119,11 +121,20 @@ public class Program
                 {
                     Console.WriteLine(selected.DescribeInterruptedAttempt());
                     Console.WriteLine("A Grue devours you. You have been defeated.");
-                    break;
+                    player.Defeat();
+                    interrupted = true;
                 }
             }
 
-            selected.Execute(player, target);
+            if (!interrupted)
+            {
+                selected.Execute(player, target);
+            }
+
+            if (player.IsDefeated)
+            {
+                break;
+            }
         }
     }
 
