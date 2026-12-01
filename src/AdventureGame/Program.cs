@@ -17,6 +17,7 @@ public class Program
         gallery.Connect(NORTH, archive);
 
         Room storage = new Room("Storage", "A small storeroom with stacked wooden crates.");
+        Room workshop = new Room("Workshop", "A quiet workshop lined with tools and benches.");
         gallery.Connect(EAST, storage);
 
         Item oldCoin = new Item("Old Coin", "A tarnished coin stamped with a forgotten crest.");
