@@ -199,5 +199,11 @@ public class Program
                 Console.WriteLine($"  {direction} door: {door.Name} ({state})");
             }
         }
+
+        foreach (Lever lever in room.Levers)
+        {
+            string state = lever.IsActivated ? "activated" : "inactive";
+            Console.WriteLine($"  Mechanism: {lever.Name} ({state})");
+        }
     }
 }
