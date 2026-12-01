@@ -221,5 +221,10 @@ public class Program
             string state = lever.IsActivated ? "activated" : "inactive";
             Console.WriteLine($"  Mechanism: {lever.Name} ({state})");
         }
+
+        foreach (Goblin goblin in room.Goblins)
+        {
+            Console.WriteLine($"  Creature: {goblin.Name}");
+        }
     }
 }
