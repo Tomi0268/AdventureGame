@@ -42,6 +42,13 @@ public class Player
 
     public bool TryMove(string direction, out string message)
     {
+        return TryMove(direction, out message, out _);
+    }
+
+    public bool TryMove(string direction, out string message, out bool fatalEncounter)
+    {
+        fatalEncounter = false;
+
         if (direction != NORTH && direction != SOUTH && direction != EAST && direction != WEST)
         {
             message = $"Unknown direction {direction}. Choose {NORTH}, {SOUTH}, {EAST}, or {WEST}.";
@@ -61,6 +68,13 @@ public class Player
         if (door is not null && !door.IsOpen)
         {
             message = $"The {door.Name} is closed. You cannot pass.";
+            return false;
+        }
+
+        Goblin? guard = CurrentRoom.FindGuard(direction);
+
+        if (guard is not null && guard.TryBlockPassage(this, direction, out message, out fatalEncounter))
+        {
             return false;
         }
 
