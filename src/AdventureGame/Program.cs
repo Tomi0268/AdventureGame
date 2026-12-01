@@ -35,6 +35,9 @@ public class Program
         archive.PlaceItem(ironKey);
         gallery.AttachDoor(EAST, ironDoor);
 
+        Lever lever = new Lever("Lever", storage, workshop, NORTH);
+        storage.PlaceLever(lever);
+
         Player player = new Player(entrance);
 
         Console.WriteLine("Adventure Game — Levers and Passages");
