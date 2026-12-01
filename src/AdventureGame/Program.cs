@@ -37,9 +37,10 @@ public class Program
 
         Player player = new Player(entrance);
 
-        Console.WriteLine("Adventure Game — Doors and Keys Lab");
+        Console.WriteLine("Adventure Game — Levers and Passages");
         Console.WriteLine($"Commands: {GO} <direction>, {LOOK}, {TAKE} <item name>, " +
-            $"{DROP} <item name>, {USE} <item name>, {OPEN} <object name>, {INVENTORY}, {QUIT}.");
+            $"{DROP} <item name>, {USE} <item name>, {OPEN} <object name>, " +
+            $"{INTERACT} <object name>, {INVENTORY}, {QUIT}.");
 
         ShowRoom(player);
 
@@ -64,7 +65,8 @@ public class Program
             if (normalized.Length == 0)
             {
                 Console.WriteLine($"Enter {GO} <direction>, {LOOK}, {TAKE} <item name>, " +
-                    $"{DROP} <item name>, {USE} <item name>, {OPEN} <object name>, {INVENTORY}, or {QUIT}.");
+                    $"{DROP} <item name>, {USE} <item name>, {OPEN} <object name>, " +
+                    $"{INTERACT} <object name>, {INVENTORY}, or {QUIT}.");
                 continue;
             }
 
@@ -89,7 +91,8 @@ public class Program
             if (selected is null)
             {
                 Console.WriteLine($"Unknown command. Use {GO} <direction>, {LOOK}, {TAKE} <item name>, " +
-                    $"{DROP} <item name>, {USE} <item name>, {OPEN} <object name>, {INVENTORY}, or {QUIT}.");
+                    $"{DROP} <item name>, {USE} <item name>, {OPEN} <object name>, " +
+                    $"{INTERACT} <object name>, {INVENTORY}, or {QUIT}.");
                 continue;
             }
 
