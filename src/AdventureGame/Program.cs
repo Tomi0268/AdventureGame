@@ -1,3 +1,4 @@
+using static AdventureGame.ICommand;
 using static AdventureGame.Room;
 
 namespace AdventureGame;
@@ -5,13 +6,6 @@ namespace AdventureGame;
 public class Program
 {
     public const string QUIT = "QUIT";
-    public const string LOOK = "LOOK";
-    public const string GO = "GO";
-    public const string TAKE = "TAKE";
-    public const string DROP = "DROP";
-    public const string INVENTORY = "INVENTORY";
-    public const string USE = "USE";
-    public const string OPEN = "OPEN";
 
     public static void Main()
     {
