@@ -76,6 +76,65 @@ public class GoblinTests
         Assert.False(player.IsDefeated);
     }
 
+    [Fact]
+    public void Placement_RejectsMissingExitAndDuplicateGuard()
+    {
+        Room workshop = new Room("Workshop", "A lit workshop.");
+        Room hall = new Room("Inner Hall", "A lit hall.");
+        Room gallery = new Room("Gallery", "A lit gallery.");
+        Goblin goblin = new Goblin("Goblin", Room.EAST);
+
+        Assert.Throws<InvalidOperationException>(() => workshop.PlaceGoblin(goblin));
+        Assert.Empty(workshop.Goblins);
+        workshop.Connect(Room.EAST, hall);
+        Assert.Throws<InvalidOperationException>(() => gallery.PlaceGoblin(goblin)); // Gallery has no EAST exit.
+        Assert.Empty(gallery.Goblins);
+
+        workshop.PlaceGoblin(goblin);
+        Assert.Single(workshop.Goblins);
+        Assert.Same(goblin, workshop.Goblins[0]);
+        Assert.Throws<InvalidOperationException>(() => workshop.PlaceGoblin(goblin));
+        Assert.Throws<InvalidOperationException>(() =>
+            workshop.PlaceGoblin(new Goblin("Other Goblin", Room.EAST)));
+        Assert.Single(workshop.Goblins);
+    }
+
+    [Fact]
+    public void Placement_AllowsDifferentGuardsOnDistinctExits()
+    {
+        Room workshop = new Room("Workshop", "A lit workshop.");
+        Room eastHall = new Room("East Hall", "A lit eastern hall.");
+        Room northHall = new Room("North Hall", "A lit northern hall.");
+        workshop.Connect(Room.EAST, eastHall);
+        workshop.Connect(Room.NORTH, northHall);
+
+        Goblin eastGuard = new Goblin("East Goblin", Room.EAST);
+        Goblin northGuard = new Goblin("North Goblin", Room.NORTH);
+        workshop.PlaceGoblin(eastGuard);
+        workshop.PlaceGoblin(northGuard);
+
+        Assert.Equal(2, workshop.Goblins.Count);
+        Assert.Same(eastGuard, workshop.FindGuard(Room.EAST));
+        Assert.Same(northGuard, workshop.FindGuard(Room.NORTH));
+        Assert.Contains(eastGuard, workshop.Goblins);
+        Assert.Contains(northGuard, workshop.Goblins);
+        Assert.Same(eastGuard, workshop.FindGoblin("EAST GOBLIN"));
+        Assert.Same(northGuard, workshop.FindGoblin("north goblin"));
+        Assert.Null(workshop.FindGoblin("missing"));
+        Assert.Throws<ArgumentNullException>(() => workshop.PlaceGoblin(null!));
+        Assert.Throws<ArgumentException>(() => workshop.PlaceGoblin(new Goblin(" ", Room.NORTH)));
+        Room westHall = new Room("West Hall", "A lit western hall.");
+        workshop.Connect(Room.WEST, westHall);
+        Assert.Throws<InvalidOperationException>(() => workshop.PlaceGoblin(new Goblin("east goblin", Room.WEST)));
+        Assert.Throws<NotSupportedException>(() => ((System.Collections.Generic.IList<Goblin>)workshop.Goblins).Clear());
+
+        Assert.Throws<InvalidOperationException>(() =>
+            workshop.PlaceGoblin(new Goblin("Other Goblin", Room.EAST)));
+        Assert.Equal(2, workshop.Goblins.Count);
+        Assert.Same(eastGuard, workshop.FindGuard(Room.EAST));
+        Assert.Same(northGuard, workshop.FindGuard(Room.NORTH));
+    }
+
     private static string Capture(Action action)
     {
         TextWriter original = Console.Out;
