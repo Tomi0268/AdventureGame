@@ -247,4 +247,24 @@ public class GrueCommandTests
         Assert.DoesNotContain("A Grue devours you.", output);
         Assert.Contains("You leave the dungeon.", output);
     }
+
+    [Fact]
+    public void Interact_MalformedIsSafeButWellFormedIsFatalInDarkness()
+    {
+        string fatal = Play("GO EAST", "GO NORTH", "INTERACT LEVER", "QUIT");
+        Assert.Contains("A Grue devours you.", fatal);
+        Assert.DoesNotContain("You cannot interact with LEVER here.", fatal);
+        Assert.DoesNotContain("You pull the Lever.", fatal);
+        Assert.DoesNotContain("You leave the dungeon.", fatal);
+
+        string unavailable = Play("GO EAST", "GO NORTH", "INTERACT MICROPHONE", "QUIT");
+        Assert.Contains("A Grue devours you.", unavailable);
+        Assert.DoesNotContain("You cannot interact with MICROPHONE here.", unavailable);
+
+        string malformed = Play("GO EAST", "GO NORTH", "INTERACT", "GO SOUTH", "QUIT");
+        Assert.Contains("Use INTERACT followed by an object name.", malformed);
+        Assert.Contains("You move SOUTH to Gallery.", malformed);
+        Assert.DoesNotContain("A Grue devours you.", malformed);
+        Assert.Contains("You leave the dungeon.", malformed);
+    }
 }
