@@ -135,6 +135,65 @@ public class GoblinTests
         Assert.Same(northGuard, workshop.FindGuard(Room.NORTH));
     }
 
+    [Fact]
+    public void UnplacedGoblin_CannotAttackUntilRegistered()
+    {
+        Room workshop = new Room("Workshop", "A lit workshop.");
+        Room hall = new Room("Inner Hall", "A lit hall.");
+        workshop.Connect(Room.EAST, hall);
+        Goblin goblin = new Goblin("Goblin", Room.EAST);
+        Player player = new Player(workshop);
+        Player remotePlayer = new Player(hall);
+
+        Assert.Null(workshop.FindGuard(Room.EAST));
+        Assert.False(goblin.TryBlockPassage(player, Room.EAST, out string unplaced));
+        Assert.Equal(string.Empty, unplaced);
+        Assert.Equal(PlayerHealth.Healthy, player.Health);
+        Assert.False(player.IsDefeated);
+        Assert.Same(workshop, player.CurrentRoom);
+        Assert.Null(player.ReturnDirection);
+
+        workshop.PlaceGoblin(goblin);
+        Assert.Same(goblin, workshop.FindGuard(Room.EAST));
+        Assert.False(goblin.TryBlockPassage(player, Room.SOUTH, out _));
+        Assert.False(goblin.TryBlockPassage(remotePlayer, Room.EAST, out _));
+        Assert.Equal(PlayerHealth.Healthy, player.Health);
+        Assert.Equal(PlayerHealth.Healthy, remotePlayer.Health);
+        Assert.False(remotePlayer.IsDefeated);
+        Assert.Same(hall, remotePlayer.CurrentRoom);
+        Assert.Null(remotePlayer.ReturnDirection);
+
+        Assert.True(goblin.TryBlockPassage(player, Room.EAST, out string first));
+        Assert.Contains("You are Wounded.", first);
+        Assert.Equal(PlayerHealth.Wounded, player.Health);
+        Assert.False(player.IsDefeated);
+        Assert.True(goblin.TryBlockPassage(player, Room.EAST, out string second));
+        Assert.Contains("You have been defeated.", second);
+        Assert.Equal(PlayerHealth.Defeated, player.Health);
+        Assert.True(player.IsDefeated);
+        Assert.Same(workshop, player.CurrentRoom);
+        Assert.Null(player.ReturnDirection);
+    }
+
+    [Fact]
+    public void UnlitRoom_ConcealsRegisteredGoblinFromPlayerDisplay()
+    {
+        Room darkRoom = new Room("Dark Hall", "A hidden hall.", false);
+        Room hall = new Room("Inner Hall", "A lit hall.");
+        darkRoom.Connect(Room.EAST, hall);
+        Goblin goblin = new Goblin("Goblin", Room.EAST);
+        darkRoom.PlaceGoblin(goblin);
+        Player player = new Player(darkRoom);
+
+        string playerView = Capture(() => Program.ShowRoom(player));
+        Assert.Same(goblin, darkRoom.FindGuard(Room.EAST));
+
+        Assert.Contains("It is dark. You cannot see the room or its contents.", playerView);
+        Assert.DoesNotContain("Creature: Goblin", playerView);
+        Assert.DoesNotContain("A hidden hall.", playerView);
+        Assert.DoesNotContain("Inner Hall", playerView);
+    }
+
     private static string Capture(Action action)
     {
         TextWriter original = Console.Out;
