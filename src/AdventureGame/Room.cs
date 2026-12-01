@@ -77,7 +77,7 @@ public class Room
         return _items.Find(item => string.Equals(item.Name, itemName, StringComparison.OrdinalIgnoreCase));
     }
 
-    public static string GetReciprocalDirection(string? direction)
+    public static string GetReciprocalDirection(string direction)
     {
         return direction switch
         {
@@ -98,7 +98,7 @@ public class Room
             throw new InvalidOperationException("A room cannot be its own neighbor.");
         }
 
-        string? reciprocalDirection = GetReciprocalDirection(direction);
+        string reciprocalDirection = GetReciprocalDirection(direction);
 
         Room? thereFromHere = this.GetNeighbor(direction);
         Room? hereFromThere = room.GetNeighbor(reciprocalDirection);
