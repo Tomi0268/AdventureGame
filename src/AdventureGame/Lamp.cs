@@ -8,13 +8,13 @@ public class Lamp : Item
     {
     }
 
-    internal string Toggle(Room room)
+    public string Toggle(Player player)
     {
         IsOn = !IsOn;
 
         if (IsOn) { return "The Lamp is now on."; }
 
-        return room.IsLit
+        return Program.HasLight(player)
             ? "The Lamp is now off."
             : "The Lamp is now off." + System.Environment.NewLine + "The room falls dark.";
     }

@@ -28,7 +28,7 @@ public class UseCommand : ICommand
 
         if (selectedItem is Lamp lamp)
         {
-            Console.WriteLine(lamp.Toggle(player.CurrentRoom));
+            Console.WriteLine(lamp.Toggle(player));
             return;
         }
 
