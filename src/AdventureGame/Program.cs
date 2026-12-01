@@ -18,6 +18,7 @@ public class Program
 
         Room storage = new Room("Storage", "A small storeroom with stacked wooden crates.");
         Room workshop = new Room("Workshop", "A quiet workshop lined with tools and benches.");
+        Room innerHall = new Room("Inner Hall", "A quiet hall behind the workshop.");
         gallery.Connect(EAST, storage);
 
         Item oldCoin = new Item("Old Coin", "A tarnished coin stamped with a forgotten crest.");
@@ -38,9 +39,13 @@ public class Program
         Lever lever = new Lever("Lever", storage, workshop, NORTH);
         storage.PlaceLever(lever);
 
+        workshop.Connect(EAST, innerHall);
+        Goblin goblin = new Goblin("Goblin", EAST);
+        workshop.PlaceGoblin(goblin);
+
         Player player = new Player(entrance);
 
-        Console.WriteLine("Adventure Game — Levers and Passages");
+        Console.WriteLine("Adventure Game — The Goblin Encounter");
         Console.WriteLine($"Commands: {GO} <direction>, {LOOK}, {TAKE} <item name>, " +
             $"{DROP} <item name>, {USE} <item name>, {OPEN} <object name>, " +
             $"{INTERACT} <object name>, {INVENTORY}, {QUIT}.");
