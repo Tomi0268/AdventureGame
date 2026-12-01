@@ -84,6 +84,42 @@ public class LampTests
         Assert.True(lamp.IsOn);
     }
 
+    [Fact]
+    public void SwitchingOffLamp_ReportsDarknessOnlyWhenLastLightIsLost()
+    {
+        Room archive = new Room("Archive", "A dark archive.", false);
+        Lamp first = new Lamp("Lamp", "First lamp.");
+        Lamp second = new Lamp("Spare Lamp", "Second lamp.");
+        archive.PlaceItem(first);
+        archive.PlaceItem(second);
+        Player player = new Player(archive);
+        UseCommand use = new UseCommand();
+        Assert.True(player.TryTake("Lamp", out _));
+        Assert.True(player.TryTake("Spare Lamp", out _));
+        use.Execute(player, "Lamp");
+        use.Execute(player, "Spare Lamp");
+        Assert.True(player.TryDrop("Spare Lamp", out _));
+
+        TextWriter originalOutput = Console.Out;
+        using StringWriter output = new StringWriter();
+        try
+        {
+            Console.SetOut(output);
+            use.Execute(player, "Lamp");
+            Assert.True(Program.HasLight(player));
+            Assert.Contains("The Lamp is now off.", output.ToString());
+            Assert.DoesNotContain("The room falls dark.", output.ToString());
+            Assert.True(player.TryTake("Spare Lamp", out _));
+            use.Execute(player, "Spare Lamp");
+            Assert.False(Program.HasLight(player));
+            Assert.Contains("The room falls dark.", output.ToString());
+        }
+        finally
+        {
+            Console.SetOut(originalOutput);
+        }
+    }
+
     private static string CaptureRoomOutput(Player player)
     {
         TextWriter originalOutput = Console.Out;
