@@ -129,6 +129,53 @@ public class LeverTests
         Assert.Empty(gallery.Items);
     }
 
+    [Fact]
+    public void InteractCommand_ValidatesGrammarAndFindsLocalLever()
+    {
+        Room storage = new Room("Storage", "A lit storeroom.");
+        Room workshop = new Room("Workshop", "A lit workshop.");
+        Lever lever = new Lever("Lever", storage, workshop, Room.NORTH);
+        storage.PlaceLever(lever);
+        Player player = new Player(storage);
+        ICommand command = new InteractCommand();
+
+        Assert.Equal(ICommand.INTERACT, command.Verb);
+        Assert.False(command.HasValidArguments(new[] { ICommand.INTERACT }, out _));
+        Assert.True(command.HasValidArguments(new[] { ICommand.INTERACT, "BRASS", "LEVER" }, out _));
+
+        string unavailable = Capture(() => command.Execute(player, "MICROPHONE"));
+        Assert.Contains("You cannot interact with MICROPHONE here.", unavailable);
+        Assert.Null(storage.GetNeighbor(Room.NORTH));
+
+        string activation = Capture(() => command.Execute(player, "LEVER"));
+        Assert.Contains("You pull the Lever.", activation);
+        Assert.Same(workshop, storage.GetNeighbor(Room.NORTH));
+    }
+
+    [Fact]
+    public void DisplayAndInventory_UseCorrectObjectCategories()
+    {
+        Room storage = new Room("Storage", "A lit storeroom.");
+        Room workshop = new Room("Workshop", "A lit workshop.");
+        Lever lever = new Lever("Lever", storage, workshop, Room.NORTH);
+        storage.PlaceLever(lever);
+        Player player = new Player(storage);
+
+        Assert.Empty(storage.Items);
+        Assert.False(player.TryTake("Lever", out _));
+        Assert.Empty(player.Inventory);
+
+        string before = Capture(() => Program.ShowRoom(player));
+        Assert.Contains("Mechanism: Lever (inactive)", before);
+        Assert.Contains("NORTH: (none)", before);
+
+        Assert.True(lever.TryActivate(out _));
+        string after = Capture(() => Program.ShowRoom(player));
+        Assert.Contains("Mechanism: Lever (activated)", after);
+        Assert.Contains("NORTH: Workshop", after);
+        Assert.Empty(storage.Items);
+    }
+
     private static string Capture(Action action)
     {
         TextWriter original = Console.Out;
