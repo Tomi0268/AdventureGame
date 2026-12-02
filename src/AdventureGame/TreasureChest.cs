@@ -2,7 +2,7 @@ using System;
 
 namespace AdventureGame;
 
-public class TreasureChest
+public class TreasureChest : IOpenable
 {
     private readonly Item _requiredKey;
     private Item? _containedTreasure;
