@@ -85,6 +85,25 @@ public class Room
         return _items.Find(item => string.Equals(item.Name, itemName, StringComparison.OrdinalIgnoreCase));
     }
 
+    public TreasureChest? Chest { get; private set; }
+
+    public void PlaceChest(TreasureChest chest)
+    {
+        ArgumentNullException.ThrowIfNull(chest);
+
+        if (!ReferenceEquals(chest.Location, this))
+        {
+            throw new InvalidOperationException("Place the Chest in its designated room.");
+        }
+
+        if (Chest is not null)
+        {
+            throw new InvalidOperationException("This room already contains a Chest.");
+        }
+
+        Chest = chest;
+    }
+
     public void PlaceLever(Lever lever)
     {
         ArgumentNullException.ThrowIfNull(lever);
