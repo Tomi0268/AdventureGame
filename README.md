@@ -25,7 +25,7 @@ dotnet test
 dotnet run --project src/AdventureGame
 ```
 
-## Features (Lesson 08)
+## Features (Lesson 09)
 
 - Six rooms: Entrance, Gallery, Archive and Storage are connected from the start; Workshop appears only after the Lever is pulled, and Inner Hall lies east of Workshop
 - `GO <direction>` (NORTH, SOUTH, EAST, WEST), `LOOK`, `TAKE <item>`, `DROP <item>`, `USE <item>`, `OPEN <object>`, `INTERACT <object>`, `INVENTORY`, `QUIT`
@@ -37,4 +37,5 @@ dotnet run --project src/AdventureGame
 - A noncollectible Lever in Storage: `INTERACT LEVER` connects Storage NORTH to Workshop once; repeating it changes nothing. Room displays show the Lever as inactive or activated
 - A Goblin in Workshop guards the EAST exit to Inner Hall. The first `GO EAST` blocks you and leaves you Wounded; a second one defeats you and ends the game. Other exits stay usable while Wounded, and LOOK or INVENTORY never trigger it
 - Case-insensitive input with whitespace handling and feedback for invalid commands
-- xUnit tests for rooms, items, take/drop, player movement, darkness, the Lamp, doors, the Lever, the Goblin, command dispatch and input
+- `USE <item> [ON <target>]`: each Item decides its own use. A Potion in Workshop heals a Wounded Player and is consumed; a Weapon in Storage defeats the Goblin with `USE WEAPON ON GOBLIN`, which opens the EAST exit. Ordinary Items report that they cannot be used
+- xUnit tests for rooms, items, take/drop, player movement, darkness, the Lamp, doors, the Lever, the Goblin, Potion and Weapon, command dispatch and input
