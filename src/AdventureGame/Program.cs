@@ -36,6 +36,10 @@ public class Program
         archive.PlaceItem(ironKey);
         gallery.AttachDoor(EAST, ironDoor);
 
+        Room cellar = new Room("Cellar", "A cool cellar with a low arched ceiling.");
+        entrance.Connect(SOUTH, cellar);
+        entrance.AttachDoor(SOUTH, new Door("Wooden Door"));
+
         Lever lever = new Lever("Lever", storage, workshop, NORTH);
         storage.PlaceInteractable(lever);
 
