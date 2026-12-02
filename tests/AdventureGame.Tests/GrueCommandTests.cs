@@ -323,4 +323,44 @@ public class GrueCommandTests
         Assert.DoesNotContain("You have been defeated.", output);
         Assert.Contains("You leave the dungeon.", output);
     }
+
+    [Fact]
+    public void Items_PotionHealsAndWeaponDefeatOpensTheGuardedExit()
+    {
+        string output = Play(
+            "GO EAST", "TAKE LAMP", "USE LAMP", "GO NORTH", "TAKE IRON KEY",
+            "GO SOUTH", "OPEN IRON DOOR", "GO EAST", "TAKE WEAPON",
+            "INTERACT LEVER", "GO NORTH", "GO EAST", "TAKE POTION",
+            "USE POTION", "USE WEAPON ON GOBLIN", "GO EAST", "INVENTORY", "QUIT");
+
+        int wounded = output.IndexOf("You are Wounded.", StringComparison.Ordinal);
+        int healed = output.IndexOf("You drink the Potion and recover. You are Healthy.", StringComparison.Ordinal);
+        int defeated = output.IndexOf("The Goblin is defeated.", StringComparison.Ordinal);
+        int entered = output.IndexOf("You move EAST to Inner Hall.", StringComparison.Ordinal);
+        Assert.True(wounded >= 0);
+        Assert.True(healed > wounded);
+        Assert.True(defeated > healed);
+        Assert.True(entered > defeated);
+        Assert.DoesNotContain("A Grue devours you.", output);
+        Assert.DoesNotContain("You have been defeated.", output);
+        Assert.DoesNotContain("  - Potion:", output.Substring(entered));
+        Assert.Contains("  - Weapon:", output.Substring(entered));
+        Assert.Contains("You leave the dungeon.", output);
+    }
+
+    [Fact]
+    public void Items_HealthyPotionAndUnavailableNamedTargetHaveNoEffect()
+    {
+        string output = Play(
+            "GO EAST", "TAKE LAMP", "USE LAMP", "GO NORTH", "TAKE IRON KEY",
+            "GO SOUTH", "OPEN IRON DOOR", "GO EAST", "TAKE WEAPON",
+            "USE WEAPON ON GOBLIN", "INTERACT LEVER", "GO NORTH", "TAKE POTION",
+            "USE POTION", "INVENTORY", "QUIT");
+
+        Assert.Contains("There is no matching Goblin here. Nothing happens.", output);
+        Assert.Contains("You are already Healthy. The Potion is not needed.", output);
+        Assert.Contains("  - Potion:", output);
+        Assert.DoesNotContain("You are Wounded.", output);
+        Assert.DoesNotContain("You have been defeated.", output);
+    }
 }
