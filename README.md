@@ -41,3 +41,23 @@ dotnet run --project src/AdventureGame
 - `USE <item> [ON <target>]`: each Item decides its own use. A Potion in Workshop heals a Wounded Player and is consumed; a Weapon in Storage defeats the Goblin with `USE WEAPON ON GOBLIN`, which opens the EAST exit. Ordinary Items report that they cannot be used
 - A locked Treasure Chest in Inner Hall opens with the Chest Key (`OPEN TREASURE CHEST`) and releases the Treasure into the room. Taking the Treasure wins the game; opening alone does not. OPEN and INTERACT now work through the `IOpenable` and `IInteractable` interfaces
 - xUnit tests for rooms, items, take/drop, player movement, darkness, the Lamp, doors, the Lever, the Goblin, Potion and Weapon, the Treasure Chest and victory, command dispatch and input
+
+## Repeatable demo play-throughs
+
+The `demos/` folder holds one scripted command file per Baseline Demonstration group. Each runs from a fresh game, so the output is identical every time:
+
+```powershell
+dotnet build
+dotnet run --project src/AdventureGame < demos/1-successful-adventure.txt
+```
+
+| Script | Demonstrates |
+|---|---|
+| `1-successful-adventure.txt` | Doors, key, Lamp, Lever, Goblin wound and recovery with the Potion, Weapon, Chest and Treasure victory |
+| `2-grue-defeat.txt` | Dark Archive, safe rejection of bad input, then a Grue defeat |
+| `3-goblin-defeat.txt` | Wound, then defeat by a second Goblin attack |
+| `4-commands-and-objects.txt` | Unknown and malformed commands, unsupported targets, locked and closed doors |
+| `5-world-state-persistence.txt` | Lever, Goblin and Chest state persisting after repeated actions |
+| `6-quit.txt` | Voluntary `QUIT` |
+
+You can also play interactively with `dotnet run --project src/AdventureGame` and type the commands yourself.
