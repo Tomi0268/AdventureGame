@@ -423,4 +423,19 @@ public class GrueCommandTests
         Assert.DoesNotContain("You leave the dungeon.", output);
         Assert.DoesNotContain("A Grue devours you.", output);
     }
+
+    [Fact]
+    public void Treasure_OpeningWithoutTakeDoesNotWin()
+    {
+        string output = Play(
+            "GO EAST", "TAKE LAMP", "USE LAMP", "GO NORTH", "TAKE IRON KEY",
+            "GO SOUTH", "OPEN IRON DOOR", "GO EAST", "TAKE WEAPON",
+            "INTERACT LEVER", "GO NORTH", "USE WEAPON ON GOBLIN", "GO EAST",
+            "TAKE CHEST KEY", "OPEN TREASURE CHEST", "LOOK", "QUIT");
+
+        Assert.Contains("The Treasure is now in Inner Hall.", output);
+        Assert.Contains("  Items: Treasure", output);
+        Assert.DoesNotContain("You recovered the Treasure. Victory!", output);
+        Assert.Contains("You leave the dungeon.", output);
+    }
 }
