@@ -137,4 +137,26 @@ public class LampTests
 
         return output.ToString();
     }
+
+    [Fact]
+    public void SwitchedOffLampOnFloorOrInAnotherRoom_DoesNotLightADarkRoom()
+    {
+        Room gallery = new Room("Gallery", "A lit gallery.");
+        Room archive = new Room("Archive", "A dark archive.", false);
+        gallery.Connect(Room.NORTH, archive);
+        Lamp floorLamp = new Lamp("Lamp", "An oil lamp.");
+        Lamp activeElsewhere = new Lamp("Spare Lamp", "Another lamp.");
+        archive.PlaceItem(floorLamp);
+        gallery.PlaceItem(activeElsewhere);
+        Player helper = new Player(gallery);
+        Assert.True(helper.TryTake("Spare Lamp", out _));
+        Assert.True(activeElsewhere.TryUse(helper, null, out _));
+        Assert.True(helper.TryDrop("Spare Lamp", out _));
+        Player player = new Player(archive);
+
+        Assert.False(floorLamp.IsOn);
+        Assert.True(activeElsewhere.IsOn);
+        Assert.False(Program.HasLight(player));
+        Assert.True(Program.HasLight(helper));
+    }
 }
