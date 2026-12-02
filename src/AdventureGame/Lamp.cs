@@ -8,6 +8,24 @@ public class Lamp : Item
     {
     }
 
+    public override bool TryUse(Player player, string? target, out string message)
+    {
+        if (target is not null)
+        {
+            message = "The Lamp does not accept a target.";
+            return false;
+        }
+
+        if (!player.Carries(this))
+        {
+            message = $"You must carry the {Name} to use it.";
+            return false;
+        }
+
+        message = Toggle(player);
+        return true;
+    }
+
     public string Toggle(Player player)
     {
         IsOn = !IsOn;
