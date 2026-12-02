@@ -438,4 +438,19 @@ public class GrueCommandTests
         Assert.DoesNotContain("You recovered the Treasure. Victory!", output);
         Assert.Contains("You leave the dungeon.", output);
     }
+
+    [Fact]
+    public void Open_UnsafeWellFormedAttemptInDarknessIsInterrupted()
+    {
+        string fatal = Play("GO EAST", "GO NORTH", "OPEN TREASURE CHEST", "QUIT");
+        Assert.Contains("A Grue devours you.", fatal);
+        Assert.DoesNotContain("There is no TREASURE CHEST to open", fatal);
+        Assert.DoesNotContain("You leave the dungeon.", fatal);
+
+        string malformed = Play("GO EAST", "GO NORTH", "OPEN", "GO SOUTH", "QUIT");
+        Assert.Contains("Use OPEN followed by an object name.", malformed);
+        Assert.Contains("You move SOUTH to Gallery.", malformed);
+        Assert.DoesNotContain("A Grue devours you.", malformed);
+        Assert.Contains("You leave the dungeon.", malformed);
+    }
 }
