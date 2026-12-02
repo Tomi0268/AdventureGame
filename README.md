@@ -33,6 +33,7 @@ dotnet run --project src/AdventureGame
 - Archive is dark: its description and items are hidden, and any well-formed action there (except `QUIT` or going back the way you came) summons a Grue and ends the game
 - A Lamp (a specialized Item) sits in the Gallery; carry it and `USE LAMP` to toggle it. A switched-on Lamp, carried or dropped, lights the Archive, and a carried switched-off Lamp can be safely turned back on in the dark. Switching off one Lamp only reports darkness when no other light remains
 - Commands are `ICommand` objects (GO, LOOK, TAKE, DROP, INVENTORY, USE, OPEN, INTERACT) that `Program` resolves and runs through the interface; `QUIT` and the Grue rule stay in `Program`
+- An unlocked but closed Wooden Door leads from Entrance SOUTH to a small Cellar; `OPEN WOODEN DOOR` opens it without a key
 - A locked Iron Door blocks Gallery EAST to Storage. The Iron Key is in the Archive; carrying it and typing `OPEN IRON DOOR` unlocks and opens the door (the key is kept). One shared Door object controls the passage from both sides
 - A noncollectible Lever in Storage: `INTERACT LEVER` connects Storage NORTH to Workshop once; repeating it changes nothing. Room displays show the Lever as inactive or activated
 - A Goblin in Workshop guards the EAST exit to Inner Hall. The first `GO EAST` blocks you and leaves you Wounded; a second one defeats you and ends the game. Other exits stay usable while Wounded, and LOOK or INVENTORY never trigger it
