@@ -363,4 +363,34 @@ public class GrueCommandTests
         Assert.DoesNotContain("You are Wounded.", output);
         Assert.DoesNotContain("You have been defeated.", output);
     }
+
+    [Fact]
+    public void Items_TargetedUseSyntaxAndDarknessPrecedence()
+    {
+        UseCommand command = new UseCommand();
+        Assert.True(command.HasValidArguments(new[] { "USE", "IRON", "SWORD", "on", "CAVE", "GOBLIN" }, out _));
+        Assert.True(UseCommand.TryParseArguments("IRON SWORD on CAVE GOBLIN", out string item, out string? target));
+        Assert.Equal("IRON SWORD", item);
+        Assert.Equal("CAVE GOBLIN", target);
+        Assert.False(command.HasValidArguments(new[] { "USE", "WEAPON", "ON" }, out _));
+        Assert.False(command.HasValidArguments(new[] { "USE", "ON", "GOBLIN" }, out _));
+        Assert.False(command.HasValidArguments(new[] { "USE", "WEAPON", "ON", "GOBLIN", "ON", "OTHER" }, out _));
+        string malformed = Play("GO EAST", "GO NORTH", "USE WEAPON ON", "QUIT");
+        Assert.DoesNotContain("A Grue devours you.", malformed);
+        string unsafeUse = Play("GO EAST", "GO NORTH", "USE WEAPON ON GOBLIN", "QUIT");
+        Assert.Contains("A Grue devours you.", unsafeUse);
+        string targetedLamp = Play("GO EAST", "TAKE LAMP", "USE LAMP", "GO NORTH", "USE LAMP", "USE LAMP ON GOBLIN", "QUIT");
+        Assert.Contains("A Grue devours you.", targetedLamp);
+    }
+
+    [Fact]
+    public void Items_UnlitUnsafeUseIsInterruptedBeforeItsNormalEffect()
+    {
+        string output = Play("GO EAST", "GO NORTH", "USE POTION", "QUIT");
+
+        Assert.Contains("A Grue devours you. You have been defeated.", output);
+        Assert.DoesNotContain("You are not carrying POTION.", output);
+        Assert.DoesNotContain("You drink the Potion", output);
+        Assert.DoesNotContain("You leave the dungeon.", output);
+    }
 }
