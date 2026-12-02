@@ -37,7 +37,7 @@ public class Program
         gallery.AttachDoor(EAST, ironDoor);
 
         Lever lever = new Lever("Lever", storage, workshop, NORTH);
-        storage.PlaceLever(lever);
+        storage.PlaceInteractable(lever);
 
         workshop.Connect(EAST, innerHall);
         Goblin goblin = new Goblin("Goblin", EAST);
@@ -224,10 +224,9 @@ public class Program
             }
         }
 
-        foreach (Lever lever in room.Levers)
+        foreach (IInteractable interactable in room.Interactables)
         {
-            string state = lever.IsActivated ? "activated" : "inactive";
-            Console.WriteLine($"  Mechanism: {lever.Name} ({state})");
+            Console.WriteLine($"  Mechanism: {interactable.Name} ({interactable.Status})");
         }
 
         foreach (Goblin goblin in room.Goblins)
