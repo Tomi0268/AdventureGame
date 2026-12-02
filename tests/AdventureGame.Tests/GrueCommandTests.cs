@@ -131,7 +131,7 @@ public class GrueCommandTests
         Assert.DoesNotContain("You leave the dungeon.", absent);
 
         string malformed = Play("GO EAST", "GO NORTH", "USE", "GO SOUTH", "QUIT");
-        Assert.Contains("Use USE followed by an item name.", malformed);
+        Assert.Contains("Use USE <object> [ON <target>].", malformed);
         Assert.Contains("You move SOUTH to Gallery.", malformed);
         Assert.DoesNotContain("A Grue devours you.", malformed);
         Assert.Contains("You leave the dungeon.", malformed);
