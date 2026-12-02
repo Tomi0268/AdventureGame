@@ -34,6 +34,19 @@ public class Player
         return Health;
     }
 
+    public bool Carries(Item item)
+    {
+        foreach (Item carried in _inventory)
+        {
+            if (ReferenceEquals(carried, item))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     public Item? FindItem(string itemName)
     {
         return _inventory.Find(item =>
