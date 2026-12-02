@@ -49,9 +49,16 @@ public class Program
         storage.PlaceItem(weapon);
         workshop.PlaceItem(potion);
 
+        Item chestKey = new Item("Chest Key", "A small brass key with a carved handle.");
+        Item treasure = new Item("Treasure", "An ornate golden relic worth the journey.");
+        TreasureChest chest = new TreasureChest("Treasure Chest", innerHall, chestKey, treasure);
+
+        innerHall.PlaceItem(chestKey);
+        innerHall.PlaceChest(chest);
+
         Player player = new Player(entrance);
 
-        Console.WriteLine("Adventure Game — Specialized Item Use");
+        Console.WriteLine("Adventure Game — Treasure and Victory");
         Console.WriteLine($"Commands: {GO} <direction>, {LOOK}, {TAKE} <item name>, " +
             $"{DROP} <item name>, {USE} <item name>, {OPEN} <object name>, " +
             $"{INTERACT} <object name>, {INVENTORY}, {QUIT}.");
