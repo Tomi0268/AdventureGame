@@ -53,4 +53,61 @@ public class ItemUseTests
         Assert.Contains("The room falls dark.", message);
         Assert.False(Program.HasLight(player));
     }
+
+    [Fact]
+    public void Potion_HealsWoundedPlayerAndConsumesOnlyThatInstance()
+    {
+        Room workshop = new Room("Workshop", "A lit workshop.");
+        Room hall = new Room("Inner Hall", "A lit hall.");
+        workshop.Connect(Room.EAST, hall);
+        Goblin goblin = new Goblin("Goblin", Room.EAST);
+        workshop.PlaceGoblin(goblin);
+        Potion potion = new Potion("Potion", "A healing vial.");
+        Item coin = new Item("Old Coin", "A worn coin.");
+        workshop.PlaceItem(potion);
+        workshop.PlaceItem(coin);
+        Player player = new Player(workshop);
+        Assert.True(player.TryTake("Potion", out _));
+        Assert.True(player.TryTake("Old Coin", out _));
+        Assert.False(player.TryMove(Room.EAST, out _));
+        Assert.Equal(PlayerHealth.Wounded, player.Health);
+
+        Item selected = potion;
+        Assert.True(selected.TryUse(player, null, out string message));
+        Assert.Contains("Healthy", message);
+        Assert.Equal(PlayerHealth.Healthy, player.Health);
+        Assert.False(player.Carries(potion));
+        Assert.DoesNotContain(potion, player.Inventory);
+        Assert.True(player.Carries(coin));
+        Assert.DoesNotContain(potion, workshop.Items);
+        Assert.False(selected.TryUse(player, null, out _));
+    }
+
+    [Fact]
+    public void Potion_WhileHealthyIsNotConsumedAndUncarriedPotionCannotHeal()
+    {
+        Room workshop = new Room("Workshop", "A lit workshop.");
+        Room hall = new Room("Inner Hall", "A lit hall.");
+        workshop.Connect(Room.EAST, hall);
+        Goblin goblin = new Goblin("Goblin", Room.EAST);
+        workshop.PlaceGoblin(goblin);
+        Potion potion = new Potion("Potion", "A healing vial.");
+        workshop.PlaceItem(potion);
+        Player player = new Player(workshop);
+        Assert.True(player.TryTake("Potion", out _));
+
+        Assert.False(potion.TryUse(player, "Goblin", out _));
+        Assert.True(player.Carries(potion));
+        Assert.False(potion.TryUse(player, null, out string healthy));
+        Assert.Contains("not needed", healthy);
+        Assert.Equal(PlayerHealth.Healthy, player.Health);
+        Assert.True(player.Carries(potion));
+
+        Assert.True(player.TryDrop("Potion", out _));
+        Assert.False(player.TryMove(Room.EAST, out _));
+        Assert.Equal(PlayerHealth.Wounded, player.Health);
+        Assert.False(potion.TryUse(player, null, out _));
+        Assert.Equal(PlayerHealth.Wounded, player.Health);
+        Assert.Contains(potion, workshop.Items);
+    }
 }
