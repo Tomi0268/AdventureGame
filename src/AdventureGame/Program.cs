@@ -240,5 +240,11 @@ public class Program
         {
             Console.WriteLine($"  Creature: {goblin.Name}");
         }
+
+        if (room.Chest is TreasureChest chest)
+        {
+            string state = chest.IsOpen ? "open" : chest.IsLocked ? "locked" : "closed";
+            Console.WriteLine($"  Container: {chest.Name} ({state})");
+        }
     }
 }
