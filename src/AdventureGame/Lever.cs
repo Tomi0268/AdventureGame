@@ -1,6 +1,6 @@
 namespace AdventureGame;
 
-public class Lever
+public class Lever : IInteractable
 {
     private readonly Room _destination;
     private readonly string _direction;
@@ -29,6 +29,13 @@ public class Lever
         Source = source;
         _destination = destination;
         _direction = direction;
+    }
+
+    public string Status => IsActivated ? "activated" : "inactive";
+
+    public bool TryInteract(out string message)
+    {
+        return TryActivate(out message);
     }
 
     public bool TryActivate(out string message)
