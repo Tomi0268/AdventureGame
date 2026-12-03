@@ -18,7 +18,18 @@ public class TakeCommand : ICommand
 
     public void Execute(Player player, string target)
     {
-        player.TryTake(target, out string message);
+        if (!player.TryTake(target, out string message))
+        {
+            // Levers, doors and chests are visible but are not Items, so say why TAKE fails.
+            string? fixture = player.CurrentRoom.FindInteractable(target)?.Name
+                ?? player.CurrentRoom.FindOpenable(target)?.Name;
+
+            if (fixture is not null)
+            {
+                message = $"The {fixture} cannot be taken.";
+            }
+        }
+
         Console.WriteLine(message);
     }
 

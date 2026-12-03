@@ -473,4 +473,34 @@ public class GrueCommandTests
         Assert.DoesNotContain("You need its key", output);
         Assert.Contains("You leave the dungeon.", output);
     }
+
+    [Fact]
+    public void Archive_NonEntryExitInDarknessIsFatalButLitTraversalWorks()
+    {
+        string dark = Play("GO EAST", "GO NORTH", "GO WEST", "QUIT");
+
+        Assert.Contains("A Grue devours you. You have been defeated.", dark);
+        Assert.DoesNotContain("You move WEST to Reading Room.", dark);
+        Assert.DoesNotContain("You leave the dungeon.", dark);
+
+        string lit = Play("GO EAST", "TAKE LAMP", "USE LAMP", "GO NORTH", "GO WEST", "GO EAST", "QUIT");
+
+        Assert.Contains("You move WEST to Reading Room.", lit);
+        Assert.Contains("You move EAST to Archive.", lit);
+        Assert.DoesNotContain("A Grue devours you.", lit);
+    }
+
+    [Fact]
+    public void Take_FixturesAreRejectedAsNotCollectible()
+    {
+        string output = Play(
+            "GO EAST", "TAKE IRON DOOR", "TAKE LAMP", "USE LAMP", "GO NORTH", "TAKE IRON KEY",
+            "GO SOUTH", "OPEN IRON DOOR", "GO EAST", "TAKE LEVER", "TAKE CRATE", "INVENTORY", "QUIT");
+
+        Assert.Contains("The Iron Door cannot be taken.", output);
+        Assert.Contains("The Lever cannot be taken.", output);
+        Assert.Contains("There is no CRATE in Storage.", output);
+        Assert.DoesNotContain("  - Lever", output);
+        Assert.Contains("You leave the dungeon.", output);
+    }
 }

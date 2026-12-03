@@ -40,6 +40,10 @@ public class Program
         entrance.Connect(SOUTH, cellar);
         entrance.AttachDoor(SOUTH, new Door("Wooden Door"));
 
+        // A second Archive exit, so leaving the dark Archive by any route other than the entry route can be shown.
+        Room readingRoom = new Room("Reading Room", "A small reading room lit by a high window.");
+        archive.Connect(WEST, readingRoom);
+
         Lever lever = new Lever("Lever", storage, workshop, NORTH);
         storage.PlaceInteractable(lever);
 
@@ -64,7 +68,7 @@ public class Program
 
         Console.WriteLine("Adventure Game — Treasure and Victory");
         Console.WriteLine($"Commands: {GO} <direction>, {LOOK}, {TAKE} <item name>, " +
-            $"{DROP} <item name>, {USE} <item name>, {OPEN} <object name>, " +
+            $"{DROP} <item name>, {USE} <item name> [ON <target>], {OPEN} <object name>, " +
             $"{INTERACT} <object name>, {INVENTORY}, {MAP}, {QUIT}.");
 
         ShowRoom(player);
@@ -91,7 +95,7 @@ public class Program
             if (normalized.Length == 0)
             {
                 Console.WriteLine($"Enter {GO} <direction>, {LOOK}, {TAKE} <item name>, " +
-                    $"{DROP} <item name>, {USE} <item name>, {OPEN} <object name>, " +
+                    $"{DROP} <item name>, {USE} <item name> [ON <target>], {OPEN} <object name>, " +
                     $"{INTERACT} <object name>, {INVENTORY}, {MAP}, or {QUIT}.");
                 continue;
             }
@@ -117,7 +121,7 @@ public class Program
             if (selected is null)
             {
                 Console.WriteLine($"Unknown command. Use {GO} <direction>, {LOOK}, {TAKE} <item name>, " +
-                    $"{DROP} <item name>, {USE} <item name>, {OPEN} <object name>, " +
+                    $"{DROP} <item name>, {USE} <item name> [ON <target>], {OPEN} <object name>, " +
                     $"{INTERACT} <object name>, {INVENTORY}, {MAP}, or {QUIT}.");
                 continue;
             }
